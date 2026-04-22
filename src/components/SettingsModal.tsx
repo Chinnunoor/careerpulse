@@ -28,6 +28,10 @@ interface SettingsModalProps {
   removeProviderKey: (pid: ProviderId) => void;
   successMessage: string | null;
   clearCooldown: (pid: ProviderId) => void;
+<<<<<<< HEAD
+=======
+  runRuntimeDiagnostic: (pid: ProviderId) => void;
+>>>>>>> b0ef6bf (Update project with latest local changes)
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -43,7 +47,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   validateKeyForProvider,
   removeProviderKey,
   successMessage,
+<<<<<<< HEAD
   clearCooldown
+=======
+  clearCooldown,
+  runRuntimeDiagnostic
+>>>>>>> b0ef6bf (Update project with latest local changes)
 }) => {
   return (
     <AnimatePresence>
@@ -118,7 +127,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div className={`w-2 h-2 rounded-full ${
                           activeProvider === pid ? 'bg-indigo-600 shadow-[0_0_8px_rgba(79,70,229,0.4)]' : 
                           providerStatuses[pid] === 'Cooling Down' ? 'bg-amber-500 animate-pulse' :
+<<<<<<< HEAD
                           providerStatuses[pid] === 'Connected' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 
+=======
+                          providerStatuses[pid] === 'Ready' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 
+                          providerStatuses[pid] === 'Connected' ? 'bg-emerald-300' : 
+>>>>>>> b0ef6bf (Update project with latest local changes)
                           providerStatuses[pid] === 'Invalid' ? 'bg-red-500' :
                           'bg-slate-300'
                         }`} />
@@ -198,7 +212,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight">Status</p>
                            <p className={`text-[10px] font-bold ${
                              providerStatuses[pid] === 'Cooling Down' ? 'text-amber-500' :
+<<<<<<< HEAD
                              providerStatuses[pid] === 'Connected' ? 'text-emerald-600' : 
+=======
+                             providerStatuses[pid] === 'Ready' ? 'text-emerald-600' : 
+                             providerStatuses[pid] === 'Connected' ? 'text-emerald-500' : 
+>>>>>>> b0ef6bf (Update project with latest local changes)
                              providerStatuses[pid] === 'Invalid' ? 'text-red-500' : 
                              'text-slate-500'
                            }`}>
@@ -208,7 +227,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                            </p>
                          </div>
                          
+<<<<<<< HEAD
                          {(providerStatuses[pid] === 'Connected' || providerStatuses[pid] === 'Cooling Down') && !tempKeyInput[pid] && (
+=======
+                         {providerStatuses[pid] === 'Connected' && !tempKeyInput[pid] && (
+                           <button
+                             onClick={(e) => {
+                               e.stopPropagation();
+                               runRuntimeDiagnostic(pid);
+                             }}
+                             className="px-3 py-1 bg-indigo-50 text-indigo-700 text-[9px] font-black rounded-full hover:bg-indigo-600 hover:text-white transition-all uppercase tracking-widest shadow-sm flex items-center gap-1.5"
+                           >
+                             <Cpu className="w-2.5 h-2.5" />
+                             Run Diagnostic
+                           </button>
+                         )}
+
+                         {(providerStatuses[pid] === 'Ready' || providerStatuses[pid] === 'Cooling Down') && !tempKeyInput[pid] && (
+>>>>>>> b0ef6bf (Update project with latest local changes)
                            <button
                              onClick={(e) => {
                                e.stopPropagation();

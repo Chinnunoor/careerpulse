@@ -1,6 +1,13 @@
 import React from "react";
+<<<<<<< HEAD
 import { Upload, CheckCircle2, AlertCircle, Zap, Loader2 } from "lucide-react";
 import { BulletSet } from "../../types";
+=======
+import { Upload, CheckCircle2, AlertCircle, Zap, Loader2, RefreshCcw } from "lucide-react";
+import { BulletSet, AppError } from "../../types";
+import { TailoringInsights } from "../TailoringInsights";
+import { ResumeData } from "../../lib/ai/providers";
+>>>>>>> b0ef6bf (Update project with latest local changes)
 
 interface TailoringSectionProps {
   resumeContent: string;
@@ -15,6 +22,12 @@ interface TailoringSectionProps {
   isAnalyzing: boolean;
   isMaxMatch: boolean;
   setIsMaxMatch: (val: boolean) => void;
+<<<<<<< HEAD
+=======
+  loadingStatus?: string;
+  error?: AppError | null;
+  tailoredData?: ResumeData | null;
+>>>>>>> b0ef6bf (Update project with latest local changes)
 }
 
 export const TailoringSection: React.FC<TailoringSectionProps> = ({
@@ -29,10 +42,20 @@ export const TailoringSection: React.FC<TailoringSectionProps> = ({
   tailorResume,
   isAnalyzing,
   isMaxMatch,
+<<<<<<< HEAD
   setIsMaxMatch
 }) => {
   const hasRefinedBullets = bulletSets.some(s => s.refined.length > 0);
   const refinedSetsCount = bulletSets.filter(s => s.refined.length > 0).length;
+=======
+  setIsMaxMatch,
+  loadingStatus,
+  error,
+  tailoredData
+}) => {
+  const hasRefinedBullets = bulletSets.some(s => s.refined?.length > 0);
+  const refinedSetsCount = bulletSets.filter(s => s.refined?.length > 0).length;
+>>>>>>> b0ef6bf (Update project with latest local changes)
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
@@ -122,6 +145,7 @@ export const TailoringSection: React.FC<TailoringSectionProps> = ({
              <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400">Final Step: Master Tailoring</h2>
           </div>
           
+<<<<<<< HEAD
           <button 
             onClick={tailorResume}
             disabled={isAnalyzing || !resumeContent || !jobDescription}
@@ -139,6 +163,59 @@ export const TailoringSection: React.FC<TailoringSectionProps> = ({
             <Zap className="w-12 h-12 mx-auto mb-4 opacity-10" />
             <p className="text-sm">Run tailoring to see the final assembled content.</p>
          </div>
+=======
+          <div className="space-y-3">
+            <button 
+              onClick={tailorResume}
+              disabled={isAnalyzing || !resumeContent || !jobDescription}
+              className={`w-full py-5 ${error ? 'bg-amber-600' : 'bg-indigo-600'} hover:bg-slate-900 text-white font-bold rounded-xl transition-all shadow-xl shadow-indigo-600/20 flex items-center justify-center gap-3 uppercase tracking-widest text-sm disabled:bg-slate-300`}
+            >
+              {isAnalyzing ? (
+                <div className="flex items-center gap-3">
+                  <Loader2 className="w-6 h-6 animate-spin" />
+                  <span className="text-[10px] sm:text-xs">
+                    {loadingStatus || "Processing..."}
+                  </span>
+                </div>
+              ) : (
+                <>
+                  {error ? <RefreshCcw className="w-6 h-6" /> : <Zap className="w-6 h-6" />}
+                  {error ? "Retry Integration" : "Generate Tailored Resume"}
+                </>
+              )}
+            </button>
+            {isAnalyzing && (
+               <div className="flex flex-col gap-2 p-3 bg-slate-50 border border-slate-100 rounded-lg animate-pulse">
+                 <div className="flex justify-between items-center text-[9px] font-bold uppercase tracking-widest text-indigo-400">
+                    <span>Integration Progress</span>
+                    <span>Action Required</span>
+                 </div>
+                 <div className="w-full h-1 bg-slate-200 rounded-full overflow-hidden">
+                    <div className="h-full bg-indigo-500 animate-loading-bar" />
+                 </div>
+               </div>
+            )}
+            {!isAnalyzing && !error && (
+              <p className="text-[10px] text-slate-400 text-center uppercase tracking-tighter">This replaces manual copy-pasting for final assembly.</p>
+            )}
+            {error && (
+              <div className="p-3 bg-red-50 border border-red-100 rounded-lg flex items-start gap-2">
+                <AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
+                <p className="text-[10px] font-medium text-red-600 leading-tight">{error.message}</p>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Right: Insights Panel */}
+      <div className="h-full flex flex-col space-y-4 overflow-hidden">
+         <TailoringInsights 
+           data={tailoredData || null} 
+           isAnalyzing={isAnalyzing} 
+           loadingStatus={loadingStatus} 
+         />
+>>>>>>> b0ef6bf (Update project with latest local changes)
       </div>
     </div>
   );

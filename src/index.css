@@ -36,4 +36,13 @@
   --color-red-500: #ef4444;
   --color-red-600: #dc2626;
   --color-red-700: #b91c1c;
+<<<<<<< HEAD
+=======
+
+  @keyframes loading-bar {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  --animate-loading-bar: loading-bar 2s infinite linear;
+>>>>>>> b0ef6bf (Update project with latest local changes)
 }

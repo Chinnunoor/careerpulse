@@ -1,5 +1,9 @@
 import React from "react";
+<<<<<<< HEAD
 import { Plus, Eraser, Trash2, Loader2, Zap, ChevronRight } from "lucide-react";
+=======
+import { Plus, Eraser, Trash2, Loader2, Zap, ChevronRight, RefreshCcw, CheckCircle2, ChevronDown, ListFilter } from "lucide-react";
+>>>>>>> b0ef6bf (Update project with latest local changes)
 import { motion, AnimatePresence } from "motion/react";
 import { BulletSet, AppMode, BulletStrength } from "../../types";
 import { JDVerbMode } from "../../lib/ai/providers";
@@ -14,10 +18,18 @@ interface RefinementSectionProps {
   jdVerbMode: JDVerbMode;
   setJdVerbMode: (mode: JDVerbMode) => void;
   refinePoints: () => void;
+<<<<<<< HEAD
+=======
+  handleReloadSet: (setId: string, bypassCache?: boolean) => void;
+>>>>>>> b0ef6bf (Update project with latest local changes)
   isAnalyzing: boolean;
   setMode: (mode: AppMode) => void;
   evaluateBullets: (bullets: string[]) => Promise<void>;
   bulletEvaluations: BulletStrength[];
+<<<<<<< HEAD
+=======
+  loadingStatus: string;
+>>>>>>> b0ef6bf (Update project with latest local changes)
 }
 
 export const RefinementSection: React.FC<RefinementSectionProps> = ({
@@ -30,7 +42,13 @@ export const RefinementSection: React.FC<RefinementSectionProps> = ({
   jdVerbMode,
   setJdVerbMode,
   refinePoints,
+<<<<<<< HEAD
   isAnalyzing,
+=======
+  handleReloadSet,
+  isAnalyzing,
+  loadingStatus,
+>>>>>>> b0ef6bf (Update project with latest local changes)
   setMode,
   evaluateBullets,
   bulletEvaluations
@@ -70,9 +88,35 @@ export const RefinementSection: React.FC<RefinementSectionProps> = ({
           {bulletSets.map((set) => (
             <div key={set.id} className="group space-y-2 relative">
               <div className="flex items-center justify-between px-1">
+<<<<<<< HEAD
                 <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{set.label}</label>
                 <div className="flex gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
                   <button 
+=======
+                <div className="flex items-center gap-2">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{set.label}</label>
+                  {set.isRefining && <Loader2 className="w-2 h-2 animate-spin text-indigo-500" />}
+                  {set.error && <span className="text-[8px] font-bold text-red-500 uppercase tracking-tighter">! {set.error}</span>}
+                </div>
+                <div className="flex gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
+                  <button 
+                    onClick={() => handleReloadSet(set.id)}
+                    disabled={isAnalyzing || set.isRefining || !set.content.trim()}
+                    title="Optimize this set only"
+                    className="text-slate-400 hover:text-indigo-600 disabled:opacity-30 transition-colors"
+                  >
+                    <Zap className="w-3 h-3" />
+                  </button>
+                  <button 
+                    onClick={() => handleReloadSet(set.id, true)}
+                    disabled={isAnalyzing || set.isRefining || !set.content.trim()}
+                    title="Force reload (bypass cache)"
+                    className="text-slate-400 hover:text-indigo-600 disabled:opacity-30 transition-colors"
+                  >
+                    <RefreshCcw className="w-3 h-3" />
+                  </button>
+                  <button 
+>>>>>>> b0ef6bf (Update project with latest local changes)
                     onClick={() => clearSet(set.id)}
                     title="Clear Content"
                     className="text-slate-400 hover:text-amber-600 transition-colors"
@@ -94,8 +138,48 @@ export const RefinementSection: React.FC<RefinementSectionProps> = ({
                 value={set.content}
                 onChange={(e) => updateSetContent(set.id, e.target.value)}
                 placeholder={`Paste bullet points for ${set.label}...`}
+<<<<<<< HEAD
                 className="w-full h-48 p-4 rounded-xl border border-slate-200 focus:ring-4 focus:ring-indigo-500/5 focus:border-indigo-500 outline-none transition-all resize-none text-sm leading-relaxed bg-slate-50/50"
               />
+=======
+                className={`w-full h-48 p-4 rounded-xl border border-slate-200 focus:ring-4 focus:ring-indigo-500/5 focus:border-indigo-500 outline-none transition-all resize-none text-sm leading-relaxed bg-slate-50/50 ${set.isRefining ? "opacity-50 pointer-events-none" : ""}`}
+              />
+              
+              {/* Progress Log Feed */}
+              <AnimatePresence>
+                {set.progressLogs && set.progressLogs.length > 0 && (
+                  <motion.div 
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="bg-slate-900 rounded-lg p-3 font-mono text-[9px] overflow-hidden border border-slate-800 shadow-inner"
+                  >
+                    <div className="flex items-center gap-1.5 mb-2 border-b border-white/10 pb-1">
+                       <ListFilter className="w-2.5 h-2.5 text-indigo-400" />
+                       <span className="text-slate-400 uppercase tracking-widest font-bold">Refinement Log</span>
+                    </div>
+                    <div className="space-y-1 max-h-24 overflow-y-auto custom-scrollbar pr-1">
+                      {set.progressLogs.map((log, lidx) => (
+                        <div key={lidx} className="flex gap-2 items-start leading-tight">
+                           <span className="text-white/20 shrink-0">[{new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}]</span>
+                           <span className={
+                             log.type === 'success' ? 'text-emerald-400' :
+                             log.type === 'skip' ? 'text-amber-400' :
+                             log.type === 'error' ? 'text-rose-400' :
+                             'text-indigo-300'
+                           }>
+                             {log.type === 'success' && "✔ "}
+                             {log.type === 'skip' && "⏭ "}
+                             {log.type === 'error' && "✘ "}
+                             {log.message}
+                           </span>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+>>>>>>> b0ef6bf (Update project with latest local changes)
             </div>
           ))}
         </div>
@@ -155,7 +239,14 @@ export const RefinementSection: React.FC<RefinementSectionProps> = ({
             className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2 text-sm uppercase tracking-widest shadow-lg shadow-indigo-600/20"
           >
             {isAnalyzing ? (
+<<<<<<< HEAD
               <Loader2 className="w-5 h-5 animate-spin" />
+=======
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                <span>{loadingStatus || "Processing..."}</span>
+              </>
+>>>>>>> b0ef6bf (Update project with latest local changes)
             ) : (
               <>
                 Refine All Sets

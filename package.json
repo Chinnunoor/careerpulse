@@ -13,12 +13,24 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.90.0",
     "@google/genai": "^1.29.0",
+<<<<<<< HEAD
     "@mistralai/mistralai": "^2.2.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "clsx": "^2.1.1",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
+=======
+    "@mistralai/mistralai": "^2.2.1",
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/file-saver": "^2.0.7",
+    "@vitejs/plugin-react": "^5.0.4",
+    "clsx": "^2.1.1",
+    "docx": "^9.6.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "file-saver": "^2.0.5",
+>>>>>>> b0ef6bf (Update project with latest local changes)
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.546.0",

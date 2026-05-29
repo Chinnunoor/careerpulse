@@ -19,7 +19,6 @@ export const cleanInput = (text: string) => {
 };
 
 /**
-<<<<<<< HEAD
  * Simple formatted date helper
  */
 export const formatDate = (date: Date) => {
@@ -27,7 +26,9 @@ export const formatDate = (date: Date) => {
     month: 'short',
     year: 'numeric'
   }).format(date);
-=======
+};
+
+/**
  * Robust sanitizer to strip prompt leakage, markdown, and internal AI artifacts.
  * Ensures output is clean, human-readable resume text only.
  */
@@ -120,5 +121,4 @@ export const sanitizeResumeData = (data: any): any => {
   }
   
   return clean;
->>>>>>> b0ef6bf (Update project with latest local changes)
 };

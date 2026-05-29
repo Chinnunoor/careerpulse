@@ -73,8 +73,6 @@ export interface ResumeProject {
   techStack: string[];
 }
 
-<<<<<<< HEAD
-=======
 export interface TailoringInsight {
   type: 'updated' | 'unchanged' | 'why' | 'preservation';
   label: string;
@@ -88,7 +86,6 @@ export interface ChangeHighlight {
   after: string;
 }
 
->>>>>>> b0ef6bf (Update project with latest local changes)
 export interface ResumeData {
   name: string;
   title: string;
@@ -105,8 +102,6 @@ export interface ResumeData {
   education: ResumeEducation[];
   projects?: ResumeProject[];
   certifications?: string[];
-<<<<<<< HEAD
-=======
   meta?: {
     originalSectionOrder?: string[];
     layoutType?: 'standard' | 'minimal' | 'modern';
@@ -182,7 +177,6 @@ export interface FormatProfile {
   spacingDensity: 'compact' | 'normal' | 'relaxed';
   layoutType: 'standard' | 'modern' | 'minimal';
   headerLayout: string;
->>>>>>> b0ef6bf (Update project with latest local changes)
 }
 
 export interface IAIProvider {
@@ -190,10 +184,6 @@ export interface IAIProvider {
   name: string;
   validateKey(key: string): Promise<boolean>;
   analyzeJD(jd: string, apiKey: string): Promise<AnalysisResult>;
-<<<<<<< HEAD
-  refinePoints(sets: string[], verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinementResult>;
-  tailorResume(resume: string, jd: string, skills: string, refined: string, apiKey: string, isMaxMatch?: boolean): Promise<ResumeData>;
-=======
   refineBulletSet(content: string, verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint[]>;
   refineSingleBullet(bullet: string, verb: string, verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint>;
   tailorResume(resume: string, jd: string, skills: string, refined: string, apiKey: string, isMaxMatch?: boolean): Promise<ResumeData>;
@@ -207,7 +197,6 @@ export interface IAIProvider {
   applyMaxMatch(resumeData: ResumeData, jd: string, apiKey: string): Promise<ResumeData>;
   generateTailoringInsights(resumeData: ResumeData, jd: string, apiKey: string): Promise<ResumeData["insights"]>;
 
->>>>>>> b0ef6bf (Update project with latest local changes)
   getMatchScore(resume: string, jd: string, apiKey: string): Promise<MatchScoreResult>;
   evaluateBullets(bullets: string[], jd: string, apiKey: string): Promise<BulletStrength[]>;
   generateCoverLetter(resume: ResumeData, jd: string, config: CoverLetterConfig, apiKey: string): Promise<string>;
@@ -270,32 +259,6 @@ export class GeminiProvider implements IAIProvider {
     return JSON.parse(response.text || "{}");
   }
 
-<<<<<<< HEAD
-  async refinePoints(sets: string[], verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinementResult> {
-    const ai = new GoogleGenAI({ apiKey });
-    const setsDescription = sets.map((s, i) => `Set ${i+1}: ${s}`).join("\n");
-    const modeInstructions = {
-      strict: "STRICT MODE: Use ONLY the provided JD verbs. Preserve JD order as much as possible. Skip verbs that do not fit truthfully. Do NOT introduce any non-JD verbs.",
-      prefer: "PREFER ORDER: Use ONLY the provided JD verbs. Prioritize the JD order as a priority sequence. Allow skipping for truthful fit.",
-      flexible: "FLEXIBLE FIT: Use ONLY the provided JD verbs. Ignore JD order if another JD verb fits better. Do NOT use non-JD verbs."
-    };
-
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
-      contents: `Expert ATS Resume Writer. Refine these bullet points for maximum ATS alignment using ONLY these JD action verbs: [${verbs.join(", ")}].
-      
-      VERB MODE: ${modeInstructions[verbMode]}
-      
-      MANDATORY RULES:
-      1. Convert selected verbs into proper PAST TENSE (e.g., 'collaborate' -> 'collaborated').
-      2. TRUTHFULNESS: Only use a JD verb if it naturally and truthfully fits the original meaning. Do NOT force a verb if it changes the meaning or sounds unnatural.
-      3. FALLBACK: If a JD verb doesn't fit a specific bullet, skip it and move to the next. If NO remaining JD verb fits a bullet, leave that bullet point UNCHANGED.
-      4. DO NOT invent fake metrics, tools, or responsibilities.
-      5. Quantitative logic, unique across sets, preserve original meaning. Return strictly JSON.
-      
-      Bullets to Refine:
-      ${setsDescription}`,
-=======
   async refineSingleBullet(bullet: string, verb: string, verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint> {
     const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
@@ -310,74 +273,23 @@ export class GeminiProvider implements IAIProvider {
       2. Keep technical metrics if present.
       3. If the verb cannot be integrated truthfully, return the original bullet and indicate verb as empty.
       4. Avoid fluff.`,
->>>>>>> b0ef6bf (Update project with latest local changes)
       config: {
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
           properties: {
-<<<<<<< HEAD
-            refinedSets: { 
-              type: Type.ARRAY, 
-              items: { 
-                type: Type.ARRAY, 
-                items: { 
-                  type: Type.OBJECT, 
-                  properties: { 
-                    original: {type: Type.STRING}, 
-                    refined: {type: Type.STRING}, 
-                    verb: {type: Type.STRING}, 
-                    hasMetric: {type: Type.BOOLEAN} 
-                  } 
-                } 
-              } 
-            }
-          },
-          required: ["refinedSets"]
-=======
             original: { type: Type.STRING },
             refined: { type: Type.STRING },
             verb: { type: Type.STRING },
             hasMetric: { type: Type.BOOLEAN }
           },
           required: ["original", "refined", "verb", "hasMetric"]
->>>>>>> b0ef6bf (Update project with latest local changes)
         }
       }
     });
     return JSON.parse(response.text || "{}");
   }
 
-<<<<<<< HEAD
-  async tailorResume(resume: string, jd: string, skills: string, refined: string, apiKey: string, isMaxMatch?: boolean): Promise<ResumeData> {
-    const ai = new GoogleGenAI({ apiKey });
-    const maxMatchPrompt = isMaxMatch ? `
-      MAX MATCH MODE ACTIVE:
-      - Aggressively optimize for 95-97%+ ATS match using ONLY real content.
-      - Exact JD keywords wherever truthful.
-      - Role-specific summary strengthening.
-      - mirror JD terminology in bullets.
-      - Prioritize most relevant content.
-      - Remove weak/unrelated content.
-    ` : "";
-
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-pro-preview",
-      contents: `Expert resume writer. Tailor this resume for the job description.
-      Integrate these optimized bullets and skills. Ensure clean sectioning.
-      ${maxMatchPrompt}
-      
-      Inputs:
-      - Skills: ${skills}
-      - Optimized Bullets: ${refined}
-      - Original Resume: ${resume}
-      - Job Description: ${jd}
-      
-      Rules:
-      1. Use professional, concise language.
-      2. No placeholders (e.g., [Your Name]).
-      3. Strict JSON structure.`,
-=======
   async refineBulletSet(content: string, verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint[]> {
     const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
@@ -391,85 +303,11 @@ export class GeminiProvider implements IAIProvider {
       4. JSON: {refinedPoints: [{original, refined, verb, hasMetric}]}.
       POINTS:
       ${content}`,
->>>>>>> b0ef6bf (Update project with latest local changes)
       config: {
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
           properties: {
-<<<<<<< HEAD
-            name: { type: Type.STRING },
-            title: { type: Type.STRING },
-            contact: {
-              type: Type.OBJECT,
-              properties: {
-                email: { type: Type.STRING },
-                phone: { type: Type.STRING },
-                location: { type: Type.STRING },
-                linkedin: { type: Type.STRING },
-                website: { type: Type.STRING }
-              },
-              required: ["email", "phone", "location"]
-            },
-            summary: { type: Type.STRING },
-            skills: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  category: { type: Type.STRING },
-                  skills: { type: Type.ARRAY, items: { type: Type.STRING } }
-                },
-                required: ["category", "skills"]
-              }
-            },
-            experience: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  company: { type: Type.STRING },
-                  role: { type: Type.STRING },
-                  location: { type: Type.STRING },
-                  period: { type: Type.STRING },
-                  bullets: { type: Type.ARRAY, items: { type: Type.STRING } }
-                },
-                required: ["company", "role", "bullets"]
-              }
-            },
-            education: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  school: { type: Type.STRING },
-                  degree: { type: Type.STRING },
-                  location: { type: Type.STRING },
-                  period: { type: Type.STRING }
-                },
-                required: ["school", "degree"]
-              }
-            },
-            projects: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  name: { type: Type.STRING },
-                  description: { type: Type.STRING },
-                  techStack: { type: Type.ARRAY, items: { type: Type.STRING } }
-                },
-                required: ["name", "description"]
-              }
-            },
-            certifications: { type: Type.ARRAY, items: { type: Type.STRING } }
-          },
-          required: ["name", "title", "contact", "summary", "skills", "experience"]
-        }
-      }
-    });
-    return JSON.parse(response.text || "{}");
-=======
             refinedPoints: { 
               type: Type.ARRAY, 
               items: { 
@@ -493,7 +331,6 @@ export class GeminiProvider implements IAIProvider {
 
   async tailorResume(resume: string, jd: string, skills: string, refined: string, apiKey: string, isMaxMatch?: boolean): Promise<ResumeData> {
     throw new Error("Deprecated: Use staged tailoring methods.");
->>>>>>> b0ef6bf (Update project with latest local changes)
   }
 
   async getMatchScore(resume: string, jd: string, apiKey: string): Promise<MatchScoreResult> {
@@ -592,8 +429,6 @@ export class GeminiProvider implements IAIProvider {
     });
     return response.text || "";
   }
-<<<<<<< HEAD
-=======
 
   // staged tailoring
   async extractFormatProfile(text: string, apiKey: string): Promise<FormatProfile> {
@@ -870,7 +705,6 @@ export class GeminiProvider implements IAIProvider {
       required: ["name", "title", "contact", "summary", "skills", "experience"]
     };
   }
->>>>>>> b0ef6bf (Update project with latest local changes)
 }
 
 export class OpenAIProvider implements IAIProvider {
@@ -879,16 +713,12 @@ export class OpenAIProvider implements IAIProvider {
 
   async validateKey(key: string): Promise<boolean> {
     const openai = new OpenAI({ apiKey: key, dangerouslyAllowBrowser: true });
-<<<<<<< HEAD
-    await openai.models.list();
-=======
     // Performance: more than just model list - try a tiny completion to ensure key has credit/access
     await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [{ role: "user", content: "ping" }],
       max_tokens: 1
     });
->>>>>>> b0ef6bf (Update project with latest local changes)
     return true;
   }
 
@@ -902,24 +732,6 @@ export class OpenAIProvider implements IAIProvider {
     return JSON.parse(response.choices[0].message.content || "{}");
   }
 
-<<<<<<< HEAD
-  async refinePoints(sets: string[], verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinementResult> {
-    const openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
-    const setsDescription = sets.map((s, i) => `Set ${i+1}: ${s}`).join("\n");
-    const modeInstructions = {
-      strict: "STRICT MODE: Use ONLY the provided JD verbs. Preserve JD order as much as possible. Skip verbs that do not fit truthfully. Do NOT introduce any non-JD verbs.",
-      prefer: "PREFER ORDER: Use ONLY the provided JD verbs. Prioritize the JD order as a priority sequence. Allow skipping for truthful fit.",
-      flexible: "FLEXIBLE FIT: Use ONLY the provided JD verbs. Ignore JD order if another JD verb fits better. Do NOT use non-JD verbs."
-    };
-
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [{ role: "user", content: `Refine resume points using JD verbs: ${verbs.join(",")}. 
-      VERB MODE: ${modeInstructions[verbMode]}
-      Rules: Use only JD verbs, past tense, preserve meaning, no fake info. Return JSON {refinedSets: [[{original, refined, verb, hasMetric}], ...]}. Each outer array element corresponds to one input set. 
-      Points: 
-      ${setsDescription}` }],
-=======
   async refineSingleBullet(bullet: string, verb: string, verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint> {
     const openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
     const response = await openai.chat.completions.create({
@@ -933,20 +745,11 @@ export class OpenAIProvider implements IAIProvider {
       1. Use ${verb} naturally in past tense.
       2. Keep technical metrics if present.
       3. If integration impossible, return original but with verb as empty string.` }],
->>>>>>> b0ef6bf (Update project with latest local changes)
       response_format: { type: "json_object" }
     });
     return JSON.parse(response.choices[0].message.content || "{}");
   }
 
-<<<<<<< HEAD
-  async tailorResume(resume: string, jd: string, skills: string, refined: string, apiKey: string, isMaxMatch?: boolean): Promise<ResumeData> {
-    const openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
-    const maxMatchPrompt = isMaxMatch ? "MAX MATCH MODE: Aggressively optimize for 95%+ ATS score using ONLY real content. Use exact JD keywords, mirror JD terminology, and prioritize highly relevant experiences." : "";
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [{ role: "user", content: `Tailor resume for JD. ${maxMatchPrompt} Return JSON: {name, title, contact: {email, phone, location, linkedin, website}, summary, skills: [{category, skills: []}], experience: [{company, role, location, period, bullets: []}], education: [{school, degree, location, period}], projects: [{name, description, techStack: []}], certifications: []}. Use refined bullets: ${refined}. Skills: ${skills}. Resume: ${resume}. JD: ${jd}` }],
-=======
   async refineBulletSet(content: string, verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint[]> {
     const openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
     const response = await openai.chat.completions.create({
@@ -970,14 +773,11 @@ export class OpenAIProvider implements IAIProvider {
       messages: [{ role: "user", content: `Expert Resume Architect. Analyze layout metadata.
       STRICT: Identify EXACT section order.
       Text: ${text.substring(0, 5000)}` }],
->>>>>>> b0ef6bf (Update project with latest local changes)
       response_format: { type: "json_object" }
     });
     return JSON.parse(response.choices[0].message.content || "{}");
   }
 
-<<<<<<< HEAD
-=======
   async extractResumeStructure(text: string, template: string, apiKey: string): Promise<ResumeData> {
     const openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
     const response = await openai.chat.completions.create({
@@ -1049,7 +849,6 @@ export class OpenAIProvider implements IAIProvider {
     return JSON.parse(response.choices[0].message.content || "{}") as any;
   }
 
->>>>>>> b0ef6bf (Update project with latest local changes)
   async getMatchScore(resume: string, jd: string, apiKey: string): Promise<MatchScoreResult> {
     const openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
     const response = await openai.chat.completions.create({
@@ -1111,25 +910,6 @@ export class AnthropicProvider implements IAIProvider {
     return JSON.parse(extractJson(text));
   }
 
-<<<<<<< HEAD
-  async refinePoints(sets: string[], verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinementResult> {
-    const anthropic = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
-    const setsDescription = sets.map((s, i) => `Set ${i+1}: ${s}`).join("\n");
-    const modeInstructions = {
-      strict: "STRICT MODE: Use ONLY the provided JD verbs. Preserve JD order as much as possible. Skip verbs that do not fit truthfully. Do NOT introduce any non-JD verbs.",
-      prefer: "PREFER ORDER: Use ONLY the provided JD verbs. Prioritize the JD order as a priority sequence. Allow skipping for truthful fit.",
-      flexible: "FLEXIBLE FIT: Use ONLY the provided JD verbs. Ignore JD order if another JD verb fits better. Do NOT use non-JD verbs."
-    };
-
-    const response = await anthropic.messages.create({
-      model: "claude-3-5-sonnet-20240620",
-      max_tokens: 4000,
-      messages: [{ role: "user", content: `Refine resume points using JD verbs: ${verbs.join(",")}. 
-      VERB MODE: ${modeInstructions[verbMode]}
-      Rules: Only JD verbs, past tense, preserve truthfulness. Return STRICT JSON {refinedSets: [[{original, refined, verb, hasMetric}], ...]}.
-      Points: 
-      ${setsDescription}` }]
-=======
   async refineSingleBullet(bullet: string, verb: string, verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint> {
     const anthropic = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     const response = await anthropic.messages.create({
@@ -1139,24 +919,11 @@ export class AnthropicProvider implements IAIProvider {
       MODE: ${verbMode}.
       BULLET: ${bullet}
       RETURN STRICT JSON: {original, refined, verb, hasMetric}` }]
->>>>>>> b0ef6bf (Update project with latest local changes)
     });
     const text = response.content[0].type === 'text' ? response.content[0].text : '';
     return JSON.parse(extractJson(text));
   }
 
-<<<<<<< HEAD
-  async tailorResume(resume: string, jd: string, skills: string, refined: string, apiKey: string, isMaxMatch?: boolean): Promise<ResumeData> {
-    const anthropic = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
-    const maxMatchPrompt = isMaxMatch ? "MAX MATCH MODE: Aggressively optimize for 95%+ ATS score using ONLY real content. Use exact JD keywords, mirror JD terminology, and prioritize highly relevant experiences." : "";
-    const response = await anthropic.messages.create({
-      model: "claude-3-5-sonnet-20240620",
-      max_tokens: 4000,
-      messages: [{ role: "user", content: `Tailor resume for JD. ${maxMatchPrompt} Return STRICT JSON: {name, title, contact: {email, phone, location, linkedin, website}, summary, skills: [{category, skills: []}], experience: [{company, role, location, period, bullets: []}], education: [{school, degree, location, period}], projects: [{name, description, techStack: []}], certifications: []}. Refined bullets: ${refined}. Skills: ${skills}. Resume: ${resume}. JD: ${jd}` }]
-    });
-    const text = response.content[0].type === 'text' ? response.content[0].text : '';
-    return JSON.parse(extractJson(text));
-=======
   async refineBulletSet(content: string, verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint[]> {
     const anthropic = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     const response = await anthropic.messages.create({
@@ -1254,7 +1021,6 @@ export class AnthropicProvider implements IAIProvider {
     });
     const textRes = response.content[0].type === 'text' ? response.content[0].text : '';
     return JSON.parse(extractJson(textRes)) as any;
->>>>>>> b0ef6bf (Update project with latest local changes)
   }
 
   async getMatchScore(resume: string, jd: string, apiKey: string): Promise<MatchScoreResult> {
@@ -1316,24 +1082,6 @@ export class MistralProvider implements IAIProvider {
     return JSON.parse(response.choices?.[0]?.message.content as string || "{}");
   }
 
-<<<<<<< HEAD
-  async refinePoints(sets: string[], verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinementResult> {
-    const mistral = new Mistral({ apiKey });
-    const setsDescription = sets.map((s, i) => `Set ${i+1}: ${s}`).join("\n");
-    const modeInstructions = {
-      strict: "STRICT MODE: Use ONLY the provided JD verbs. Preserve JD order as much as possible. Skip verbs that do not fit truthfully. Do NOT introduce any non-JD verbs.",
-      prefer: "PREFER ORDER: Use ONLY the provided JD verbs. Prioritize the JD order as a priority sequence. Allow skipping for truthful fit.",
-      flexible: "FLEXIBLE FIT: Use ONLY the provided JD verbs. Ignore JD order if another JD verb fits better. Do NOT use non-JD verbs."
-    };
-
-    const response = await mistral.chat.complete({
-      model: "mistral-large-latest",
-      messages: [{ role: "user", content: `Refine resume points using JD verbs: ${verbs.join(",")}. 
-      VERB MODE: ${modeInstructions[verbMode]}
-      Rules: Use only JD verbs, past tense, truthfulness. Return JSON {refinedSets: [[{original, refined, verb, hasMetric}], ...]}.
-      Points: 
-      ${setsDescription}` }],
-=======
   async refineSingleBullet(bullet: string, verb: string, verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint> {
     const mistral = new Mistral({ apiKey });
     const response = await mistral.chat.complete({
@@ -1342,20 +1090,11 @@ export class MistralProvider implements IAIProvider {
       MODE: ${verbMode}.
       BULLET: ${bullet}
       RETURN JSON: {original, refined, verb, hasMetric}` }],
->>>>>>> b0ef6bf (Update project with latest local changes)
       responseFormat: { type: "json_object" }
     });
     return JSON.parse(response.choices?.[0]?.message.content as string || "{}");
   }
 
-<<<<<<< HEAD
-  async tailorResume(resume: string, jd: string, skills: string, refined: string, apiKey: string, isMaxMatch?: boolean): Promise<ResumeData> {
-    const mistral = new Mistral({ apiKey });
-    const maxMatchPrompt = isMaxMatch ? "MAX MATCH MODE: Aggressively optimize for 95%+ ATS score using ONLY real content. Use exact JD keywords, mirror JD terminology, and prioritize highly relevant experiences." : "";
-    const response = await mistral.chat.complete({
-      model: "mistral-large-latest",
-      messages: [{ role: "user", content: `Tailor resume for JD. ${maxMatchPrompt} Return JSON: {name, title, contact: {email, phone, location, linkedin, website}, summary, skills: [{category, skills: []}], experience: [{company, role, location, period, bullets: []}], education: [{school, degree, location, period}], projects: [{name, description, techStack: []}], certifications: []}. Refined bullets: ${refined}. Skills: ${skills}. Resume: ${resume}. JD: ${jd}` }],
-=======
   async refineBulletSet(content: string, verbs: string[], verbMode: JDVerbMode, apiKey: string): Promise<RefinedPoint[]> {
     const mistral = new Mistral({ apiKey });
     const response = await mistral.chat.complete({
@@ -1377,14 +1116,11 @@ export class MistralProvider implements IAIProvider {
     const response = await mistral.chat.complete({
       model: "mistral-small-latest",
       messages: [{ role: "user", content: `Analyze resume layout and return JSON {sectionOrder:[], headingStyle:"", bulletStyle:"", spacingDensity:"compact"|"normal"|"relaxed", layoutType:"standard"|"modern"|"minimal", headerLayout:""}. Text: ${text.substring(0, 4000)}` }],
->>>>>>> b0ef6bf (Update project with latest local changes)
       responseFormat: { type: "json_object" }
     });
     return JSON.parse(response.choices?.[0]?.message.content as string || "{}");
   }
 
-<<<<<<< HEAD
-=======
   async extractResumeStructure(text: string, template: string, apiKey: string): Promise<ResumeData> {
     const mistral = new Mistral({ apiKey });
     const response = await mistral.chat.complete({
@@ -1453,7 +1189,6 @@ export class MistralProvider implements IAIProvider {
     return JSON.parse(response.choices?.[0]?.message.content as string || "{}") as any;
   }
 
->>>>>>> b0ef6bf (Update project with latest local changes)
   async getMatchScore(resume: string, jd: string, apiKey: string): Promise<MatchScoreResult> {
     const mistral = new Mistral({ apiKey });
     const response = await mistral.chat.complete({

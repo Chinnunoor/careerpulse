@@ -1,14 +1,3 @@
-<<<<<<< HEAD
-import { ProviderId, AnalysisResult, RefinedPoint, ResumeData, JDVerbMode, MatchScoreResult } from "./lib/ai/providers";
-
-export type { ProviderId, AnalysisResult, RefinedPoint, ResumeData, JDVerbMode, MatchScoreResult };
-
-export type AppMode = "analysis" | "refinement" | "tailoring" | "output" | "tracker";
-export type CleanupMode = "keep-all" | "remove-empty" | "smart";
-export type ProgressionMode = "automatic" | "manual";
-
-export type ProviderStatus = "Not Added" | "Connected" | "Active" | "Cooling Down" | "Invalid" | "Error";
-=======
 import { ProviderId, AnalysisResult, RefinedPoint, ResumeData, JDVerbMode, MatchScoreResult, FormatProfile } from "./lib/ai/providers";
 
 export type { ProviderId, AnalysisResult, RefinedPoint, ResumeData, JDVerbMode, MatchScoreResult, FormatProfile };
@@ -19,7 +8,6 @@ export type ProgressionMode = "automatic" | "manual";
 export type ResumeTemplate = "simple" | "modern" | "compact" | "professional" | "preserved";
 
 export type ProviderStatus = "Not Added" | "Connected" | "Ready" | "Active" | "Cooling Down" | "Invalid" | "Error";
->>>>>>> b0ef6bf (Update project with latest local changes)
 
 export type ApplicationStatus = "Saved" | "Applied" | "Interviewing" | "Rejected" | "Offer" | "Closed";
 
@@ -63,26 +51,20 @@ export interface CoverLetterConfig {
   hiringManager?: string;
 }
 
-<<<<<<< HEAD
-=======
 export interface LogEntry {
   type: "success" | "skip" | "error" | "info";
   message: string;
   timestamp: number;
 }
 
->>>>>>> b0ef6bf (Update project with latest local changes)
 export interface BulletSet {
   id: string;
   label: string;
   content: string;
   refined: RefinedPoint[];
-<<<<<<< HEAD
-=======
   isRefining?: boolean;
   error?: string | null;
   progressLogs?: LogEntry[];
->>>>>>> b0ef6bf (Update project with latest local changes)
 }
 
 export interface AppError {
@@ -93,10 +75,6 @@ export interface AppError {
 
 export interface AppCache {
   jdAnalysis: { input: string; result: AnalysisResult | null };
-<<<<<<< HEAD
-  refinement: { input: string; verbs: string; verbMode: JDVerbMode | ""; result: any };
-  tailoring: { resume: string; jd: string; bullets: string; result: ResumeData | null };
-=======
   refinement: { 
     [id: string]: { input: string; verbs: string; result: RefinedPoint[] } 
   };
@@ -112,5 +90,4 @@ export interface AppCache {
     jobTitle: { original: string; jd: string; result: string | null };
   };
   insights: { tailored: string; jd: string; result: ResumeData["insights"] | null };
->>>>>>> b0ef6bf (Update project with latest local changes)
 }

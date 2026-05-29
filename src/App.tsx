@@ -14,8 +14,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import mammoth from "mammoth";
-<<<<<<< HEAD
-=======
 import { 
   Document, 
   Packer, 
@@ -25,7 +23,6 @@ import {
   AlignmentType,
 } from "docx";
 import { saveAs } from "file-saver";
->>>>>>> b0ef6bf (Update project with latest local changes)
 
 // Types & Config
 import { 
@@ -40,28 +37,18 @@ import {
   ResumeVersion,
   BulletStrength,
   CoverLetterConfig,
-<<<<<<< HEAD
-  ProviderStatus
-=======
   ProviderStatus,
   ResumeTemplate
->>>>>>> b0ef6bf (Update project with latest local changes)
 } from "./types";
 import { 
   providers, 
   ProviderId, 
   AnalysisResult, 
-<<<<<<< HEAD
-  RefinementResult, 
-  ResumeData,
-  JDVerbMode
-=======
   RefinedPoint, 
   ResumeData,
   JDVerbMode,
   FormatProfile,
   JDVerbHelper
->>>>>>> b0ef6bf (Update project with latest local changes)
 } from "./lib/ai/providers";
 import { 
   GEMINI_API_KEY, 
@@ -71,11 +58,7 @@ import {
   ACTIVE_PROVIDER_STORAGE_KEY,
   PROVIDER_COOLDOWNS_STORAGE_KEY
 } from "./constants";
-<<<<<<< HEAD
-import { cleanInput } from "./lib/utils";
-=======
 import { cleanInput, sanitizeResumeData } from "./lib/utils";
->>>>>>> b0ef6bf (Update project with latest local changes)
 
 // Components
 import { Sidebar } from "./components/layout/Sidebar";
@@ -86,12 +69,9 @@ import { TailoringSection } from "./components/modes/TailoringSection";
 import { OutputSection } from "./components/modes/OutputSection";
 import { TrackerSection } from "./components/modes/TrackerSection";
 
-<<<<<<< HEAD
-=======
 // Persistence Keys
 const PERSISTENT_TEMPLATE_STORAGE_KEY = "AIS_MASTER_TEMPLATE";
 
->>>>>>> b0ef6bf (Update project with latest local changes)
 export default function App() {
   // --- State ---
   const [mode, setMode] = useState<AppMode>("analysis");
@@ -106,10 +86,7 @@ export default function App() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
   const [tailoredResume, setTailoredResume] = useState<ResumeData | null>(null);
-<<<<<<< HEAD
-=======
   const [originalTailoredResume, setOriginalTailoredResume] = useState<ResumeData | null>(null);
->>>>>>> b0ef6bf (Update project with latest local changes)
   const [isMaxMatch, setIsMaxMatch] = useState(false);
   const [matchScores, setMatchScores] = useState<{
     original: MatchScoreResult | null;
@@ -118,15 +95,10 @@ export default function App() {
   }>({ original: null, tailored: null, maxMatch: null });
   
   const [cleanupMode, setCleanupMode] = useState<CleanupMode>("remove-empty");
-<<<<<<< HEAD
-  const [jdVerbMode, setJdVerbMode] = useState<JDVerbMode>("prefer");
-  const [isExporting, setIsExporting] = useState(false);
-=======
   const [activeTemplate, setActiveTemplate] = useState<ResumeTemplate>("preserved");
   const [jdVerbMode, setJdVerbMode] = useState<JDVerbMode>("prefer");
   const [isExporting, setIsExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState("");
->>>>>>> b0ef6bf (Update project with latest local changes)
   const [progressionMode, setProgressionMode] = useState<ProgressionMode>("automatic");
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [error, setError] = useState<AppError | null>(null);
@@ -146,8 +118,6 @@ export default function App() {
   });
 
   // New Features State
-<<<<<<< HEAD
-=======
   // Restore Master Template on Mount
   useEffect(() => {
     const saved = localStorage.getItem(PERSISTENT_TEMPLATE_STORAGE_KEY);
@@ -174,7 +144,6 @@ export default function App() {
     }
   }, []);
 
->>>>>>> b0ef6bf (Update project with latest local changes)
   const [applications, setApplications] = useState<JobApplication[]>(() => {
     const saved = localStorage.getItem("AIS_APPLICATIONS");
     return saved ? JSON.parse(saved) : [];
@@ -226,10 +195,6 @@ export default function App() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const cacheRef = useRef<AppCache>({
     jdAnalysis: { input: "", result: null },
-<<<<<<< HEAD
-    refinement: { input: "", verbs: "", verbMode: "", result: null },
-    tailoring: { resume: "", jd: "", bullets: "", result: null }
-=======
     refinement: {},
     perBulletRefinement: {},
     tailoring: {
@@ -241,7 +206,6 @@ export default function App() {
       jobTitle: { original: "", jd: "", result: null },
     },
     insights: { tailored: "", jd: "", result: null }
->>>>>>> b0ef6bf (Update project with latest local changes)
   });
   const pdfRef = useRef<HTMLDivElement>(null);
 
@@ -296,12 +260,8 @@ export default function App() {
   const safeAiCall = useCallback(async <T,>(
     operation: (pid: ProviderId, key: string) => Promise<T>,
     label: string,
-<<<<<<< HEAD
-    statusText?: string
-=======
     statusText?: string,
     timeoutMs: number = 30000
->>>>>>> b0ef6bf (Update project with latest local changes)
   ): Promise<T | null> => {
     const startTime = performance.now();
     
@@ -313,57 +273,19 @@ export default function App() {
     // Check if current provider is in cooldown
     const now = Date.now();
     if (rateLimitedProviders[activeProvider] && now < rateLimitedProviders[activeProvider]) {
-<<<<<<< HEAD
-      const waitSec = Math.ceil((rateLimitedProviders[activeProvider] - now) / 1000);
-      
-      // Auto-switch attempt if current is cooling down
-=======
->>>>>>> b0ef6bf (Update project with latest local changes)
       const fallback = (Object.entries(providerKeys)
           .find(([id, key]) => id !== activeProvider && (key || (id === 'gemini' && GEMINI_API_KEY)) && (!rateLimitedProviders[id as ProviderId] || now > (rateLimitedProviders[id as ProviderId] || 0)))?.[0] as ProviderId) || null;
 
       if (fallback) {
-<<<<<<< HEAD
-        console.warn(`[AI-AUTO-SWITCH] ${activeProvider.toUpperCase()} is cooling down. Switching to ${fallback.toUpperCase()}`);
-        setActiveProvider(fallback);
-        localStorage.setItem(ACTIVE_PROVIDER_STORAGE_KEY, fallback);
-        // Continue with the new provider
-        return operation(fallback, providerKeys[fallback] || (fallback === 'gemini' ? GEMINI_API_KEY : ""));
-      }
-
-      setError({ message: `${providers[activeProvider].name} is cooling down. Recovery in ${waitSec}s.` });
-      setLoadingStatus("");
-=======
         setActiveProvider(fallback);
         localStorage.setItem(ACTIVE_PROVIDER_STORAGE_KEY, fallback);
         return operation(fallback, providerKeys[fallback] || (fallback === 'gemini' ? GEMINI_API_KEY : ""));
       }
->>>>>>> b0ef6bf (Update project with latest local changes)
       return null;
     }
 
     const providerKey = providerKeys[activeProvider] || (activeProvider === "gemini" ? GEMINI_API_KEY : "");
     if (!providerKey) {
-<<<<<<< HEAD
-      setError({ message: `API key for ${providers[activeProvider].name} is required to continue.` });
-      setIsSettingsOpen(true);
-      setLoadingStatus("");
-      return null;
-    }
-
-    console.log(`[AI-DISPATCH] Using ${activeProvider.toUpperCase()} for ${label}`);
-
-    try {
-      const result = await operation(activeProvider, providerKey);
-      const endTime = performance.now();
-      console.log(`[AI-PERF] ${activeProvider}:${label} took ${((endTime - startTime) / 1000).toFixed(2)}s`);
-      setLoadingStatus("");
-      return result;
-    } catch (err: any) {
-      if (err.name === 'AbortError') return null;
-
-      const errorMessage = err.message || "";
-=======
       setError({ message: `API key for ${providers[activeProvider].name} is required.` });
       setIsSettingsOpen(true);
       return null;
@@ -390,58 +312,25 @@ export default function App() {
       const errorMessage = err.message || "";
       console.error(`[AI Call] FAILURE: ${activeProvider} | Reason: ${errorMessage}`);
 
->>>>>>> b0ef6bf (Update project with latest local changes)
       const isQuotaError = 
         err.status === 429 || 
         errorMessage.includes("429") || 
         errorMessage.toLowerCase().includes("quota") ||
         errorMessage.toLowerCase().includes("rate limit") ||
-<<<<<<< HEAD
-        errorMessage.toLowerCase().includes("billing") ||
-        errorMessage.toLowerCase().includes("too many requests");
-      
-      if (isQuotaError) {
-        // Mark as cooling down (60 second cooldown)
-=======
         errorMessage.toLowerCase().includes("too many requests");
       
       if (isTimeout) {
         setError({ message: `${label} took too long. Check input size or retry.` });
       } else if (isQuotaError) {
->>>>>>> b0ef6bf (Update project with latest local changes)
         const cooldownMs = 60 * 1000;
         setRateLimitedProviders(prev => ({ ...prev, [activeProvider]: Date.now() + cooldownMs }));
         setProviderStatuses(prev => ({ ...prev, [activeProvider]: "Cooling Down" }));
 
-<<<<<<< HEAD
-=======
         // FALLBACK LOGIC
->>>>>>> b0ef6bf (Update project with latest local changes)
         const fallback = (Object.entries(providerKeys)
           .find(([id, key]) => id !== activeProvider && (key || (id === 'gemini' && GEMINI_API_KEY)) && (!rateLimitedProviders[id as ProviderId] || Date.now() > (rateLimitedProviders[id as ProviderId] || 0)))?.[0] as ProviderId) || null;
 
         if (fallback) {
-<<<<<<< HEAD
-          console.warn(`[AI-FAILOVER] ${activeProvider.toUpperCase()} rate limited. Switching to ${fallback.toUpperCase()}`);
-          setError({ 
-            message: `${providers[activeProvider].name} temporarily unavailable. Switched to ${providers[fallback].name}.`,
-            type: 'quota',
-            fallback: fallback
-          });
-          // Perform the switch immediately
-          setActiveProvider(fallback);
-          localStorage.setItem(ACTIVE_PROVIDER_STORAGE_KEY, fallback);
-          // Auto-continue with the new provider
-          return operation(fallback, providerKeys[fallback] || (fallback === 'gemini' ? GEMINI_API_KEY : ""));
-        } else {
-          setError({ 
-            message: `${providers[activeProvider].name} is cooling down. No other providers are ready.`,
-            type: 'quota'
-          });
-        }
-      } else {
-        setError({ message: `AI failure: ${errorMessage.substring(0, 80)}...` });
-=======
           console.warn(`[AI Call] Quota reached on ${activeProvider}. Falling back to: ${fallback}`);
           setActiveProvider(fallback);
           localStorage.setItem(ACTIVE_PROVIDER_STORAGE_KEY, fallback);
@@ -463,7 +352,6 @@ export default function App() {
            setActiveProvider(fallback);
            return await operation(fallback, providerKeys[fallback] || (fallback === 'gemini' ? GEMINI_API_KEY : ""));
         }
->>>>>>> b0ef6bf (Update project with latest local changes)
       }
       setLoadingStatus("");
       return null;
@@ -528,8 +416,6 @@ export default function App() {
     setTimeout(() => setSuccessMessage(null), 3000);
   };
 
-<<<<<<< HEAD
-=======
   const runRuntimeDiagnostic = async (pid: ProviderId) => {
     const key = providerKeys[pid] || (pid === 'gemini' ? GEMINI_API_KEY : "");
     if (!key) return;
@@ -559,7 +445,6 @@ export default function App() {
     setTimeout(() => setSuccessMessage(null), 3000);
   };
 
->>>>>>> b0ef6bf (Update project with latest local changes)
   const processResumeFile = async (file: File) => {
     setIsProcessingFile(true);
     setError(null);
@@ -583,9 +468,6 @@ export default function App() {
       }
       if (rawText) {
         setUploadedFileName(file.name);
-<<<<<<< HEAD
-        setResumeContent(cleanInput(rawText));
-=======
         const cleaned = cleanInput(rawText);
         setResumeContent(cleaned);
         
@@ -633,7 +515,6 @@ export default function App() {
             setBulletSets(newSets);
           }
         }
->>>>>>> b0ef6bf (Update project with latest local changes)
       }
     } catch (err: any) {
       setError({ message: err.message });
@@ -670,8 +551,6 @@ export default function App() {
     setIsAnalyzing(false);
   }, [jobDescription, safeAiCall, progressionMode]);
 
-<<<<<<< HEAD
-=======
   const refineSingleSet = useCallback(async (setId: string, startIndex: number = 0, bypassCache: boolean = false): Promise<{ nextIndex: number; interrupted: boolean }> => {
     const set = bulletSets.find(s => s.id === setId);
     if (!set || !set.content.trim()) return { nextIndex: startIndex, interrupted: false };
@@ -688,9 +567,6 @@ export default function App() {
     } : s));
 
     const newRefined: RefinedPoint[] = [];
-    // We should initialize newRefined with existing ones if we are resuming?
-    // Actually, bullets.length might be different if user edited. 
-    // Let's stick to the core loop.
     let currentVerbIndex = startIndex;
     let interrupted = false;
 
@@ -723,8 +599,6 @@ export default function App() {
         if (JDVerbHelper.isWellFormed(bullet, dedupedVerbs) && !bypassCache) {
             const skipResult = { original: bullet, refined: bullet, verb: null, hasMetric: true };
             newRefined.push(skipResult);
-            // We don't necessarily want to "consume" a verb for a well-formed bullet if we didn't try to change it
-            // but for sequential order, let's keep it simple: one bullet - one slot.
             currentVerbIndex++;
              setBulletSets(prev => prev.map(s => s.id === setId ? { 
                 ...s, 
@@ -843,104 +717,10 @@ export default function App() {
     return { nextIndex: currentVerbIndex, interrupted };
   }, [bulletSets, analysisResult, jdVerbMode, safeAiCall]);
 
->>>>>>> b0ef6bf (Update project with latest local changes)
   const refinePoints = useCallback(async () => {
     const active = bulletSets.filter(s => s.content.trim());
     if (!active.length) return setError({ message: "No bullet points provided." });
     
-<<<<<<< HEAD
-    const inputKey = active.map(s => s.content).join("\n");
-    const verbs = analysisResult?.actionVerbs || [];
-    const verbsKey = verbs.join(",");
-
-    if (cacheRef.current.refinement.input === inputKey && cacheRef.current.refinement.verbs === verbsKey && cacheRef.current.refinement.verbMode === jdVerbMode && cacheRef.current.refinement.result) {
-      const cached = cacheRef.current.refinement.result;
-      setBulletSets(prev => prev.map(s => {
-        const idx = active.findIndex(a => a.id === s.id);
-        return idx !== -1 ? { ...s, refined: cached.refinedSets[idx] } : s;
-      }));
-      return;
-    }
-
-    setIsAnalyzing(true);
-    setError(null);
-    const res = await safeAiCall<RefinementResult>((pid, key) => providers[pid].refinePoints(active.map(a => a.content), verbs, jdVerbMode, key), "REFINEMENT", "Refining Bullets...");
-    if (res) {
-      setBulletSets(prev => prev.map(s => {
-        const idx = active.findIndex(a => a.id === s.id);
-        return idx !== -1 ? { ...s, refined: res.refinedSets[idx] } : s;
-      }));
-      cacheRef.current.refinement = { input: inputKey, verbs: verbsKey, verbMode: jdVerbMode, result: res };
-    }
-    setIsAnalyzing(false);
-  }, [bulletSets, analysisResult, jdVerbMode, safeAiCall]);
-
-  const tailorResume = useCallback(async () => {
-    const cleanedRes = cleanInput(resumeContent);
-    const cleanedJD = cleanInput(jobDescription);
-    const refinedText = bulletSets.flatMap(s => s.refined).map(p => p.refined).join("\n");
-    const skills = analysisResult?.technicalSkillsGroups.map(g => `${g.category}: ${g.skills.join(", ")}`).join("\n") || "";
-
-    if (cacheRef.current.tailoring.resume === cleanedRes && cacheRef.current.tailoring.jd === cleanedJD && cacheRef.current.tailoring.bullets === refinedText && cacheRef.current.tailoring.result) {
-      setTailoredResume(cacheRef.current.tailoring.result);
-      return setMode("output");
-    }
-
-    setIsAnalyzing(true);
-    setError(null);
-    const res = await safeAiCall<ResumeData>((pid, key) => providers[pid].tailorResume(cleanedRes, cleanedJD, skills, refinedText, key, isMaxMatch), "TAILORING", "Tailoring Resume...");
-    if (res) {
-      setTailoredResume(res);
-      cacheRef.current.tailoring = { resume: cleanedRes, jd: cleanedJD, bullets: refinedText, result: res };
-      
-      // Calculate scores after tailoring
-      const originalText = await safeAiCall<string>(() => Promise.resolve(cleanedRes), "PREP", "Analyzing original...");
-      const trimmedRes = JSON.stringify(res).substring(0, 10000);
-      
-      const originalScore = await safeAiCall<MatchScoreResult>((pid, key) => providers[pid].getMatchScore(cleanedRes, cleanedJD, key), "SCORE-ORIGINAL", "Scoring original...");
-      const currentScore = await safeAiCall<MatchScoreResult>((pid, key) => providers[pid].getMatchScore(trimmedRes, cleanedJD, key), "SCORE-TAILORED", "Scoring tailored...");
-      
-      const scores = {
-        original: originalScore,
-        tailored: isMaxMatch ? null : currentScore,
-        maxMatch: isMaxMatch ? currentScore : null
-      };
-      setMatchScores(scores);
-
-      // Auto-save version
-      const newVersion: ResumeVersion = {
-        id: Date.now().toString(),
-        name: `Tailored: ${res.title || "Resume"}`,
-        timestamp: new Date().toISOString(),
-        jd: cleanedJD,
-        data: res,
-        scores
-      };
-      setResumeHistory(prev => [newVersion, ...prev]);
-
-      setMode("output");
-    }
-    setIsAnalyzing(false);
-  }, [resumeContent, jobDescription, bulletSets, analysisResult, safeAiCall, isMaxMatch]);
-
-  const downloadPDF = async () => {
-    if (!pdfRef.current) return;
-    setIsExporting(true);
-    setLoadingStatus("Generating PDF...");
-    try {
-      const canvas = await html2canvas(pdfRef.current, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-      const img = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4");
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      pdf.addImage(img, "PNG", 0, 0, pdfWidth, (pdf.getImageProperties(img).height * pdfWidth) / pdf.getImageProperties(img).width);
-      pdf.save(`${tailoredResume?.name?.replace(/\s+/g, '_') || 'Resume'}_Tailored.pdf`);
-    } catch (err) {
-      setError({ message: "PDF generation failed." });
-    } finally {
-      setIsExporting(false);
-      setLoadingStatus("");
-    }
-=======
     setIsAnalyzing(true);
     setError(null);
     setLoadingStatus("Running sequential refinement...");
@@ -1317,7 +1097,6 @@ ${(exp.bullets || []).map(b => `• ${b}`).join('\n')}
       setSuccessMessage("Copied to clipboard!");
       setTimeout(() => setSuccessMessage(null), 2000);
     });
->>>>>>> b0ef6bf (Update project with latest local changes)
   };
 
   const generateCoverLetter = async (config: CoverLetterConfig) => {
@@ -1363,10 +1142,7 @@ ${(exp.bullets || []).map(b => `• ${b}`).join('\n')}
   };
 
   const resetAll = () => {
-<<<<<<< HEAD
-=======
     localStorage.removeItem(PERSISTENT_TEMPLATE_STORAGE_KEY);
->>>>>>> b0ef6bf (Update project with latest local changes)
     setMode("analysis");
     setJobDescription("");
     setResumeContent("");
@@ -1375,11 +1151,10 @@ ${(exp.bullets || []).map(b => `• ${b}`).join('\n')}
     setTailoredResume(null);
     setUploadedFileName(null);
     setError(null);
-<<<<<<< HEAD
-=======
     cacheRef.current = {
       jdAnalysis: { input: "", result: null },
       refinement: {},
+      perBulletRefinement: {},
       tailoring: {
         formatProfile: { resume: "", result: null },
         structure: { resume: "", result: null },
@@ -1390,7 +1165,6 @@ ${(exp.bullets || []).map(b => `• ${b}`).join('\n')}
       },
       insights: { tailored: "", jd: "", result: null }
     };
->>>>>>> b0ef6bf (Update project with latest local changes)
   };
 
   // --- Render Helpers ---
@@ -1401,15 +1175,12 @@ ${(exp.bullets || []).map(b => `• ${b}`).join('\n')}
   const removeSet = (id: string) => setBulletSets(prev => prev.length > 1 ? prev.filter(s => s.id !== id) : prev);
   const clearSet = (id: string) => setBulletSets(prev => prev.map(s => s.id === id ? { ...s, content: "", refined: [] } : s));
 
-<<<<<<< HEAD
-=======
   const resetToGenerated = useCallback(() => {
     if (originalTailoredResume) {
       setTailoredResume(originalTailoredResume);
     }
   }, [originalTailoredResume]);
 
->>>>>>> b0ef6bf (Update project with latest local changes)
   return (
     <div className="flex h-screen w-full bg-slate-50 text-slate-900 font-sans overflow-hidden">
       <Sidebar 
@@ -1489,12 +1260,8 @@ ${(exp.bullets || []).map(b => `• ${b}`).join('\n')}
               bulletSets={bulletSets} addSet={addSet} resetAllSets={() => setBulletSets(DEFAULT_BULLET_SETS)} 
               clearSet={clearSet} removeSet={removeSet} updateSetContent={updateSetContent}
               jdVerbMode={jdVerbMode} setJdVerbMode={setJdVerbMode} refinePoints={refinePoints}
-<<<<<<< HEAD
-              isAnalyzing={isAnalyzing} setMode={setMode}
-=======
               handleReloadSet={handleReloadSet}
               isAnalyzing={isAnalyzing} loadingStatus={loadingStatus} setMode={setMode}
->>>>>>> b0ef6bf (Update project with latest local changes)
               evaluateBullets={evaluateBullets} bulletEvaluations={bulletEvaluations}
             />
           )}
@@ -1507,24 +1274,15 @@ ${(exp.bullets || []).map(b => `• ${b}`).join('\n')}
               removeFile={() => { setUploadedFileName(null); setResumeContent(""); }}
               tailorResume={tailorResume} isAnalyzing={isAnalyzing}
               isMaxMatch={isMaxMatch} setIsMaxMatch={setIsMaxMatch}
-<<<<<<< HEAD
-=======
               loadingStatus={loadingStatus}
               error={error}
               tailoredData={tailoredResume}
->>>>>>> b0ef6bf (Update project with latest local changes)
             />
           )}
 
           {mode === "output" && (
             <OutputSection 
               tailoredResume={tailoredResume} cleanupMode={cleanupMode} setCleanupMode={setCleanupMode}
-<<<<<<< HEAD
-              downloadPDF={downloadPDF} isExporting={isExporting} resetAll={resetAll} pdfRef={pdfRef}
-              matchScores={matchScores}
-              coverLetter={coverLetter} generateCoverLetter={generateCoverLetter}
-              isAnalyzing={isAnalyzing} saveApplication={saveApplication}
-=======
               activeTemplate={activeTemplate} setActiveTemplate={setActiveTemplate}
               downloadPDF={downloadPDF} downloadDOCX={downloadDOCX} downloadTXT={downloadTXT} copyToClipboard={copyToClipboard}
               isExporting={isExporting} exportStatus={exportStatus} resetAll={resetAll} pdfRef={pdfRef}
@@ -1534,7 +1292,6 @@ ${(exp.bullets || []).map(b => `• ${b}`).join('\n')}
               saveResumeVersion={saveResumeVersion}
               onUpdateResume={setTailoredResume}
               resetToGenerated={resetToGenerated}
->>>>>>> b0ef6bf (Update project with latest local changes)
             />
           )}
 
@@ -1557,10 +1314,7 @@ ${(exp.bullets || []).map(b => `• ${b}`).join('\n')}
           validateKeyForProvider={validateKeyForProvider} removeProviderKey={removeProviderKey}
           successMessage={successMessage}
           clearCooldown={clearCooldown}
-<<<<<<< HEAD
-=======
           runRuntimeDiagnostic={runRuntimeDiagnostic}
->>>>>>> b0ef6bf (Update project with latest local changes)
         />
 
         <footer className="h-12 border-t border-slate-200 bg-white px-8 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
